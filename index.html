@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مسائل المرونة – الدليل الشامل</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* Backgrounds - warm dark, easier on eyes */
+    --bg:      #111418;
+    --s1:      #181c22;
+    --s2:      #1e2330;
+    --s3:      #232936;
+    --border:  #2a3244;
+
+    /* Text */
+    --text:    #e2e8f4;
+    --dim:     #6b7ea0;
+    --dim2:    #9aaac8;
+
+    /* Accent palette — muted, comfortable */
+    --teal:    #4db6ac;   /* معادلات / formulas */
+    --sky:     #64b5f6;   /* Young */
+    --rose:    #ef9a9a;   /* Shear */
+    --sage:    #81c784;   /* Bulk */
+    --amber:   #ffca28;   /* headings / highlights */
+    --lavender:#b39ddb;   /* safety / extra */
+    --peach:   #ffab76;   /* units / warnings */
+    --slate:   #90a4ae;   /* secondary */
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Tajawal', sans-serif;
+    font-size: 15px;
+    line-height: 1.85;
+  }
+
+  /* ══════════════════════════════
+     SIDEBAR
+  ══════════════════════════════ */
+  .sidebar {
+    position: fixed;
+    top: 50%;
+    left: 18px;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    z-index: 100;
+  }
+  @media(max-width:700px){ .sidebar { display:none; } }
+
+  .ndot {
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    background: var(--border);
+    cursor: pointer;
+    transition: all .25s;
+    position: relative;
+  }
+  .ndot::after {
+    content: attr(data-lbl);
+    position: absolute;
+    left: 20px; top: 50%;
+    transform: translateY(-50%);
+    white-space: nowrap;
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--dim2);
+    opacity: 0;
+    transition: opacity .2s;
+    pointer-events: none;
+    background: var(--s2);
+    padding: 2px 8px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+  }
+  .ndot:hover::after, .ndot.on::after { opacity: 1; }
+  .ndot:hover, .ndot.on { background: var(--amber); transform: scale(1.6); }
+
+  /* ══════════════════════════════
+     PAGE
+  ══════════════════════════════ */
+  .page {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 56px 24px 100px;
+  }
+
+  /* ══════════════════════════════
+     HERO
+  ══════════════════════════════ */
+  .hero {
+    text-align: center;
+    padding: 64px 0 52px;
+    position: relative;
+  }
+  .hero-ring {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    border-radius: 50%;
+    border: 1px solid rgba(77,182,172,.07);
+    pointer-events: none;
+  }
+  .hero-ring:nth-child(1) { width:320px; height:320px; }
+  .hero-ring:nth-child(2) { width:480px; height:480px; border-color:rgba(100,181,246,.05); }
+
+  .hero-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 5px;
+    color: var(--teal);
+    margin-bottom: 14px;
+    animation: up .6s .05s both;
+  }
+  .hero h1 {
+    font-size: clamp(30px,6vw,62px);
+    font-weight: 900; line-height: 1.15;
+    background: linear-gradient(130deg, #e2e8f4 0%, var(--amber) 45%, var(--sky) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: up .6s .18s both;
+  }
+  .hero-sub {
+    color: var(--dim2); font-size: 15px; margin-top: 10px;
+    animation: up .6s .3s both;
+  }
+  .hero-nav {
+    display: flex; flex-wrap: wrap; gap: 10px;
+    justify-content: center; margin-top: 26px;
+    animation: up .6s .42s both;
+  }
+  .hnav {
+    padding: 5px 18px; border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--s1);
+    color: var(--dim2); font-size: 13px;
+    font-family: 'JetBrains Mono', monospace;
+    text-decoration: none;
+    transition: all .2s;
+  }
+  .hnav:hover { border-color: var(--teal); color: var(--teal); }
+
+  @keyframes up {
+    from { opacity:0; transform: translateY(14px); }
+    to   { opacity:1; transform: translateY(0); }
+  }
+
+  /* ══════════════════════════════
+     SECTION
+  ══════════════════════════════ */
+  .sec {
+    margin-bottom: 68px;
+    opacity: 0; transform: translateY(20px);
+    transition: opacity .55s ease, transform .55s ease;
+  }
+  .sec.vis { opacity:1; transform:none; }
+
+  .sec-row {
+    display: flex; align-items: center; gap: 14px;
+    margin-bottom: 6px;
+  }
+  .sec-line { flex:1; height:1px; background: var(--border); }
+  .sec-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 3px;
+    color: var(--dim); white-space: nowrap;
+  }
+  .sec-title {
+    font-size: clamp(20px,3vw,30px); font-weight: 800;
+    margin-bottom: 3px;
+  }
+  .sec-sub { font-size: 14px; color: var(--dim); margin-bottom: 22px; }
+
+  hr.dv {
+    border: none; height: 1px;
+    background: linear-gradient(90deg,transparent,var(--border),transparent);
+    margin: 60px 0;
+  }
+
+  /* ══════════════════════════════
+     TERMS TABLE
+  ══════════════════════════════ */
+  .ttable {
+    width: 100%;
+    border-collapse: separate; border-spacing: 0;
+    border-radius: 12px; overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .ttable thead { background: var(--s3); }
+  .ttable th {
+    padding: 13px 16px;
+    font-size: 11px; letter-spacing: 2px;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--amber); font-weight: 600;
+    border-bottom: 1px solid var(--border);
+    text-align: right;
+  }
+  .ttable td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px; vertical-align: middle;
+    background: var(--s1);
+    transition: background .15s;
+  }
+  .ttable tr:last-child td { border-bottom: none; }
+  .ttable tr:hover td { background: var(--s2); }
+  .ttable td:nth-child(1) { font-weight: 600; color: var(--text); }
+  .ttable td:nth-child(2) { color: var(--sky); font-style: italic; }
+  .ttable td:nth-child(3) {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700; color: var(--amber);
+    text-align: center;
+  }
+  .ttable td:nth-child(4) {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; color: var(--sage);
+    text-align: center;
+  }
+
+  /* ══════════════════════════════
+     CONCEPT ROW (Stress/Strain/E)
+  ══════════════════════════════ */
+  .concept-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px,1fr));
+    gap: 14px; margin-bottom: 28px;
+  }
+  .concept-card {
+    background: var(--s1);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    border-top: 2px solid var(--cc, var(--teal));
+    transition: transform .2s, border-color .2s;
+  }
+  .concept-card:hover { transform: translateY(-3px); border-color: var(--cc, var(--teal)); }
+  .cc-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 3px;
+    color: var(--cc, var(--teal)); margin-bottom: 8px;
+  }
+  .cc-formula {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 20px; font-weight: 700;
+    color: #eef2ff; margin-bottom: 8px;
+  }
+  .cc-desc { font-size: 13px; color: var(--dim2); line-height: 1.8; }
+  .cc-desc span {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--amber); font-size: 12px;
+  }
+
+  /* ══════════════════════════════
+     FORMULA CARDS GRID
+  ══════════════════════════════ */
+  .fgrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(265px,1fr));
+    gap: 15px;
+  }
+  .fc {
+    background: var(--s1);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 20px 18px;
+    position: relative; overflow: hidden;
+    transition: transform .2s, border-color .2s, box-shadow .2s;
+  }
+  .fc::before {
+    content: '';
+    position: absolute; top:0; left:0; right:0; height:2px;
+    background: var(--fc, var(--teal));
+  }
+  .fc::after {
+    content: attr(data-n);
+    position: absolute; bottom:12px; left:16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 30px; font-weight: 700;
+    color: var(--fc, var(--teal)); opacity: .06; line-height:1;
+  }
+  .fc:hover {
+    transform: translateY(-4px);
+    border-color: var(--fc, var(--teal));
+    box-shadow: 0 10px 32px rgba(0,0,0,.5);
+  }
+  .fc-name { font-size: 15px; font-weight: 700; color: var(--fc, var(--teal)); margin-bottom: 2px; }
+  .fc-sub  { font-size: 12px; color: var(--dim); margin-bottom: 14px; }
+  .fc-eq {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px; padding: 13px 10px;
+    text-align: center; margin-bottom: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: clamp(14px,2.5vw,19px); font-weight: 700;
+    color: #e8eeff; letter-spacing: .5px;
+  }
+  .fc-unit {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 11px;
+  }
+  .fc-unit-lbl { color: var(--dim); font-family:'JetBrains Mono',monospace; }
+  .fc-unit-val {
+    background: var(--s3); border:1px solid var(--border);
+    border-radius: 20px; padding: 1px 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; color: var(--fc, var(--teal));
+  }
+
+  /* ══════════════════════════════
+     MODULUS GUIDE CARDS
+  ══════════════════════════════ */
+  .mgrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px,1fr));
+    gap: 16px;
+  }
+  .mg {
+    border-radius: 14px; padding: 26px 24px;
+    border: 1px solid var(--border);
+    transition: transform .2s;
+    position: relative; overflow: hidden;
+  }
+  .mg:hover { transform: scale(1.015); }
+
+  .mg.young {
+    background: linear-gradient(140deg, rgba(100,181,246,.07) 0%, var(--s1) 60%);
+    border-color: rgba(100,181,246,.2);
+  }
+  .mg.shear {
+    background: linear-gradient(140deg, rgba(239,154,154,.07) 0%, var(--s1) 60%);
+    border-color: rgba(239,154,154,.2);
+  }
+  .mg.bulk  {
+    background: linear-gradient(140deg, rgba(129,199,132,.07) 0%, var(--s1) 60%);
+    border-color: rgba(129,199,132,.2);
+  }
+
+  .mg-letter {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 56px; font-weight: 700;
+    line-height: 1; margin-bottom: 4px;
+  }
+  .young .mg-letter { color: var(--sky); }
+  .shear .mg-letter { color: var(--rose); }
+  .bulk  .mg-letter { color: var(--sage); }
+
+  .mg-name { font-size: 18px; font-weight: 700; margin-bottom: 2px; }
+  .young .mg-name { color: var(--sky); }
+  .shear .mg-name { color: var(--rose); }
+  .bulk  .mg-name { color: var(--sage); }
+
+  .mg-sub { font-size: 12px; color: var(--dim); margin-bottom: 14px; }
+
+  .mg-body {
+    font-size: 13.5px; color: var(--dim2);
+    background: rgba(0,0,0,.2);
+    border-radius: 8px; padding: 12px 14px;
+    margin-bottom: 14px; line-height: 2;
+  }
+  .mg-body strong { color: var(--text); }
+
+  .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .tag {
+    font-size: 11px; padding: 2px 10px; border-radius: 20px;
+    font-family: 'JetBrains Mono', monospace;
+    border: 1px solid var(--border); color: var(--dim2);
+    background: var(--s3);
+  }
+  .tag.yes { color: var(--sage); border-color: rgba(129,199,132,.3); background: rgba(129,199,132,.08); }
+  .tag.no  { color: var(--rose); border-color: rgba(239,154,154,.3); background: rgba(239,154,154,.08); }
+
+  .mg-eq {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px; color: var(--amber);
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px 14px; text-align: center;
+  }
+
+  /* ══════════════════════════════
+     UNITS SECTION
+  ══════════════════════════════ */
+  .ugrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px,1fr));
+    gap: 14px; margin-bottom: 20px;
+  }
+  .utip {
+    background: var(--s1); border: 1px solid var(--border);
+    border-radius: 12px; padding: 18px 20px;
+    border-right: 3px solid var(--peach);
+    transition: border-color .2s, transform .2s;
+  }
+  .utip:hover { transform: translateX(-2px); }
+  .utip-lbl {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 3px;
+    color: var(--peach); margin-bottom: 10px;
+  }
+  .utip-body { font-size: 13.5px; color: var(--dim2); line-height: 2; }
+  .utip-body strong { color: var(--text); }
+  .utip-body code {
+    font-family: 'JetBrains Mono', monospace;
+    background: var(--s3); border: 1px solid var(--border);
+    padding: 0 6px; border-radius: 4px;
+    font-size: 12px; color: var(--amber);
+  }
+
+  /* ══════════════════════════════
+     STEPS CARD
+  ══════════════════════════════ */
+  .steps-card {
+    background: var(--s1); border: 1px solid var(--border);
+    border-radius: 12px; padding: 24px 26px;
+    display: grid; grid-template-columns: 48px 1fr;
+    gap: 16px; align-items: start;
+    border-top: 2px solid var(--amber);
+    margin-top: 20px;
+  }
+  .steps-icon {
+    width: 48px; height: 48px;
+    background: var(--s3); border: 1px solid var(--border);
+    border-radius: 10px; display: flex;
+    align-items: center; justify-content: center;
+    font-size: 22px;
+  }
+  .steps-title { font-size: 17px; font-weight: 700; color: var(--amber); margin-bottom: 12px; }
+  .step {
+    display: flex; gap: 12px; align-items: flex-start;
+    padding: 9px 0; border-top: 1px dashed var(--border);
+    font-size: 14px; color: var(--dim2);
+  }
+  .step:first-child { border-top: none; padding-top: 0; }
+  .step-num {
+    min-width: 24px; height: 24px; border-radius: 50%;
+    background: var(--s3); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; color: var(--amber); flex-shrink: 0;
+  }
+  .step strong { color: var(--text); }
+  .step code {
+    font-family: 'JetBrains Mono', monospace;
+    background: var(--s3); border:1px solid var(--border);
+    padding: 0 6px; border-radius: 4px;
+    font-size: 12px; color: var(--amber);
+  }
+
+  /* ══════════════════════════════
+     FOOTER
+  ══════════════════════════════ */
+  .footer {
+    text-align: center; padding: 36px 0 16px;
+    border-top: 1px solid var(--border); margin-top: 60px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 2px;
+    color: var(--dim);
+  }
+</style>
+</head>
+<body>
+
+<!-- ══ SIDEBAR ══ -->
+<nav class="sidebar">
+  <div class="ndot on"  data-lbl="الرئيسية"  onclick="scrollTo(0,0)"></div>
+  <div class="ndot"     data-lbl="المصطلحات" onclick="go('terms')"></div>
+  <div class="ndot"     data-lbl="المفاهيم"  onclick="go('concepts')"></div>
+  <div class="ndot"     data-lbl="المعادلات" onclick="go('formulas')"></div>
+  <div class="ndot"     data-lbl="أي معامل؟" onclick="go('which')"></div>
+  <div class="ndot"     data-lbl="الوحدات"   onclick="go('units')"></div>
+</nav>
+
+<div class="page">
+
+  <!-- ══ HERO ══ -->
+  <div class="hero">
+    <div class="hero-ring"></div><div class="hero-ring"></div>
+    <div class="hero-tag">PHYSICS · ELASTICITY · الدليل الشامل</div>
+    <h1>مسائل المرونة</h1>
+    <div class="hero-sub">جدول المصطلحات · المفاهيم الأساسية · كل المعادلات · أي معامل؟ · الوحدات</div>
+    <nav class="hero-nav">
+      <a class="hnav" href="#terms">📋 المصطلحات</a>
+      <a class="hnav" href="#concepts">💡 المفاهيم</a>
+      <a class="hnav" href="#formulas">📐 المعادلات</a>
+      <a class="hnav" href="#which">🎯 أي معامل؟</a>
+      <a class="hnav" href="#units">⚠️ الوحدات</a>
+    </nav>
+  </div>
+
+  <hr class="dv">
+
+  <!-- ══════════════════════════════════════
+       SECTION 1 — TERMS TABLE
+  ══════════════════════════════════════ -->
+  <div class="sec" id="terms">
+    <div class="sec-row">
+      <div class="sec-line"></div>
+      <div class="sec-tag">SECTION 01 · TERMINOLOGY</div>
+      <div class="sec-line"></div>
+    </div>
+    <div class="sec-title" style="color:var(--amber)">جدول المصطلحات</div>
+    <div class="sec-sub">Elasticity Problems – Symbols & Units · الرموز والوحدات</div>
+
+    <table class="ttable">
+      <thead>
+        <tr>
+          <th>المعنى بالعربي</th>
+          <th>المصطلح بالإنجليزية</th>
+          <th>الرمز</th>
+          <th>وحدة القياس</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>الكتلة</td><td>Mass</td><td>m</td><td>kg</td></tr>
+        <tr><td>القوة</td><td>Force</td><td>F</td><td>N</td></tr>
+        <tr><td>حمل / وزن</td><td>Load</td><td>F</td><td>N</td></tr>
+        <tr><td>الطول</td><td>Length</td><td>L</td><td>m</td></tr>
+        <tr><td>التغير في الطول</td><td>Increase in Length</td><td>ΔL</td><td>m</td></tr>
+        <tr><td>مساحة المقطع</td><td>Cross-sectional area</td><td>A</td><td>m²</td></tr>
+        <tr><td>القطر</td><td>Diameter</td><td>D</td><td>m</td></tr>
+        <tr><td>الحجم</td><td>Volume</td><td>V</td><td>m³</td></tr>
+        <tr><td>التغير في الحجم</td><td>Volume decrease</td><td>ΔV</td><td>m³</td></tr>
+        <tr><td>الضغط</td><td>Pressure</td><td>P</td><td>N/m² (Pascal)</td></tr>
+        <tr><td>العمق</td><td>Depth</td><td>H</td><td>m</td></tr>
+        <tr><td>معامل يونج</td><td>Young modulus</td><td>Y</td><td>N/m²</td></tr>
+        <tr><td>معامل الحجم</td><td>Bulk modulus</td><td>B</td><td>N/m²</td></tr>
+        <tr><td>معامل القص</td><td>Shear modulus</td><td>S</td><td>N/m²</td></tr>
+        <tr><td>الإجهاد</td><td>Stress</td><td>σ</td><td>N/m²</td></tr>
+        <tr><td>الانفعال</td><td>Strain</td><td>ε</td><td>بدون وحدة</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <hr class="dv">
+
+  <!-- ══════════════════════════════════════
+       SECTION 2 — CORE CONCEPTS
+  ══════════════════════════════════════ -->
+  <div class="sec" id="concepts">
+    <div class="sec-row">
+      <div class="sec-line"></div>
+      <div class="sec-tag">SECTION 02 · CORE CONCEPTS</div>
+      <div class="sec-line"></div>
+    </div>
+    <div class="sec-title" style="color:var(--teal)">المفاهيم الأساسية</div>
+    <div class="sec-sub">Stress · Strain · Elastic Modulus</div>
+
+    <div class="concept-row">
+
+      <div class="concept-card" style="--cc:var(--amber)">
+        <div class="cc-label">STRESS — الإجهاد</div>
+        <div class="cc-formula">σ = F / A</div>
+        <div class="cc-desc">
+          الكمية المتناسبة مع القوة المسببة للتشوه<br>
+          وحدتها <span>N/m²</span>
+        </div>
+      </div>
+
+      <div class="concept-card" style="--cc:var(--teal)">
+        <div class="cc-label">STRAIN — الانفعال</div>
+        <div class="cc-formula">ε = ΔL / Lᵢ</div>
+        <div class="cc-desc">
+          نتيجة الإجهاد · مقياس درجة التشوه<br>
+          <span>بدون وحدة (dimensionless)</span>
+        </div>
+      </div>
+
+      <div class="concept-card" style="--cc:var(--lavender)">
+        <div class="cc-label">ELASTIC MODULUS — معامل المرونة</div>
+        <div class="cc-formula">E = σ / ε</div>
+        <div class="cc-desc">
+          ثابت التناسب بين الإجهاد والانفعال<br>
+          كلما زاد ← جسم أصلب وأقل مرونة
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Hooke's Law -->
+    <div class="concept-card" style="--cc:var(--sky); border-radius:12px; padding:20px 22px;">
+      <div class="cc-label">HOOKE'S LAW — قانون هوك</div>
+      <div class="cc-formula">Fs = −k · x</div>
+      <div class="cc-desc">
+        القوة اللازمة لتمديد السوستة أو ضغطها تتناسب مع المسافة x<br>
+        <span>k</span> = Spring constant (ثابت السوستة) · سوستة صلبة → k كبير · ناعمة → k صغير
+      </div>
+    </div>
+  </div>
+
+  <hr class="dv">
+
+  <!-- ══════════════════════════════════════
+       SECTION 3 — ALL FORMULAS
+  ══════════════════════════════════════ -->
+  <div class="sec" id="formulas">
+    <div class="sec-row">
+      <div class="sec-line"></div>
+      <div class="sec-tag">SECTION 03 · FORMULAS</div>
+      <div class="sec-line"></div>
+    </div>
+    <div class="sec-title" style="color:var(--sky)">كل المعادلات</div>
+    <div class="sec-sub">All Elasticity Formulas at a Glance</div>
+
+    <div class="fgrid">
+
+      <div class="fc" style="--fc:var(--amber)" data-n="01">
+        <div class="fc-name">الإجهاد – Stress</div>
+        <div class="fc-sub">القوة لكل وحدة مساحة</div>
+        <div class="fc-eq">σ = F / A</div>
+        <div class="fc-unit"><span class="fc-unit-lbl">UNIT</span><span class="fc-unit-val">N/m²</span></div>
+      </div>
+
+      <div class="fc" style="--fc:var(--teal)" data-n="02">
+        <div class="fc-name">الانفعال – Strain</div>
+        <div class="fc-sub">نسبة التغير في الطول</div>
+        <div class="fc-eq">ε = ΔL / Lᵢ</div>
+        <div class="fc-unit"><span class="fc-unit-lbl">UNIT</span><span class="fc-unit-val">بلا وحدة</span></div>
+      </div>
+
+      <div class="fc" style="--fc:var(--lavender)" data-n="03">
+        <div class="fc-name">معامل المرونة – Elastic Mod.</div>
+        <div class="fc-sub">القانون العام</div>
+        <div class="fc-eq">E = σ / ε</div>
+        <div class="fc-unit"><span class="fc-unit-lbl">UNIT</span><span class="fc-unit-val">N/m²</span></div>
+      </div>
+
+      <div class="fc" style="--fc:var(--sky)" data-n="04">
+        <div class="fc-name">معامل يونج – Young's Modulus</div>
+        <div class="fc-sub">تغير الطول (سلك / عمود)</div>
+        <div class="fc-eq">Y = F·L / (A·ΔL)</div>
+        <div class="fc-unit"><span class="fc-unit-lbl">UNIT</span><span class="fc-unit-val">N/m²</span></div>
+      </div>
+
+      <div class="fc" style="--fc:var(--rose)" data-n="05">
+        <div class="fc-name">معامل القص – Shear Modulus</div>
+        <div class="fc-sub">انزلاق الطبقات · No volume change</div>
+        <div class="fc-eq">S = (F/A) / (Δx/h)</div>
+        <div class="fc-unit"><span class="fc-unit-lbl">UNIT</span><span class="fc-unit-val">N/m²</span></div>
+      </div>
+
+      <div class="fc" style="--fc:var(--sage)" data-n="06">
+        <div class="fc-name">معامل الحجم – Bulk Modulus</div>
+        <div class="fc-sub">تغير الحجم · No shape change</div>
+        <div class="fc-eq">B = ΔP / (ΔV/Vᵢ)</div>
+        <div class="fc-unit"><span class="fc-unit-lbl">UNIT</span><span class="fc-unit-val">N/m²</span></div>
+      </div>
+
+      <div class="fc" style="--fc:var(--lavender)" data-n="07">
+        <div class="fc-name">معامل الأمان – Safety Factor</div>
+        <div class="fc-sub">نسبة الأمان في التصميم</div>
+        <div class="fc-eq">SF = σ_max / σ_w</div>
+        <div class="fc-unit"><span class="fc-unit-lbl">UNIT</span><span class="fc-unit-val">بلا وحدة</span></div>
+      </div>
+
+      <div class="fc" style="--fc:var(--slate)" data-n="08">
+        <div class="fc-name">مساحة الدائرة / المقطع</div>
+        <div class="fc-sub">للأسلاك والأعمدة الدائرية</div>
+        <div class="fc-eq">A = π r² = π(D/2)²</div>
+        <div class="fc-unit"><span class="fc-unit-lbl">UNIT</span><span class="fc-unit-val">m²</span></div>
+      </div>
+
+    </div>
+  </div>
+
+  <hr class="dv">
+
+  <!-- ══════════════════════════════════════
+       SECTION 4 — WHICH MODULUS
+  ══════════════════════════════════════ -->
+  <div class="sec" id="which">
+    <div class="sec-row">
+      <div class="sec-line"></div>
+      <div class="sec-tag">SECTION 04 · GOLDEN TIPS</div>
+      <div class="sec-line"></div>
+    </div>
+    <div class="sec-title" style="color:var(--amber)">أي معامل تستخدم؟</div>
+    <div class="sec-sub">Which Modulus to Choose? – النصيحة الذهبية</div>
+
+    <div class="mgrid">
+
+      <!-- YOUNG -->
+      <div class="mg young">
+        <div class="mg-letter">Y</div>
+        <div class="mg-name">Young's Modulus</div>
+        <div class="mg-sub">Tensile stress / Tensile strain</div>
+        <div class="mg-body">
+          <strong>القوة عمودية (perpendicular)</strong> على المقطع<br>
+          التغير يحدث في <strong>الطول فقط</strong><br><br>
+          استخدمه لما السؤال عن:<br>
+          · طول سلك أو قضيب تحت حمل<br>
+          · استطالة عظمة أو عمود<br>
+          · أي جسم صلب يتمدد أو ينضغط
+        </div>
+        <div class="tag-row">
+          <span class="tag yes">✔ تغير في الطول</span>
+          <span class="tag no">✖ لا تغير في الحجم</span>
+        </div>
+        <div class="mg-eq">Y = (F/A) / (ΔL/Lᵢ)</div>
+      </div>
+
+      <!-- SHEAR -->
+      <div class="mg shear">
+        <div class="mg-letter">S</div>
+        <div class="mg-name">Shear Modulus</div>
+        <div class="mg-sub">Shear stress / Shear strain</div>
+        <div class="mg-body">
+          قوة <strong>احتكاك (Friction)</strong> موازية للسطح<br>
+          وجه يتحرك والوجه الآخر <strong>ثابت</strong><br>
+          <strong>لا يحدث تغيير في الحجم</strong> إطلاقاً<br><br>
+          مثل: نعل الحذاء · مسمار يتقص<br>
+          · طبقات تنزلق على بعض
+        </div>
+        <div class="tag-row">
+          <span class="tag no">✖ لا تغير في الحجم</span>
+          <span class="tag yes">✔ تغير في الشكل</span>
+        </div>
+        <div class="mg-eq">S = (F/A) / (ΔL/Lᵢ) = (F/A) / (Δx/h)</div>
+      </div>
+
+      <!-- BULK -->
+      <div class="mg bulk">
+        <div class="mg-letter">B</div>
+        <div class="mg-name">Bulk Modulus</div>
+        <div class="mg-sub">Volume stress / Volume strain</div>
+        <div class="mg-body">
+          القوة موزعة <strong>بالتساوي عمودياً على كل سطح</strong> الجسم<br>
+          التغير يحدث في <strong>الحجم</strong> فقط<br>
+          <strong>الشكل يبقى ثابتاً</strong> — عكس Shear تماماً<br><br>
+          مثل: ضغط تحت الماء<br>
+          · انضغاط سائل أو غاز
+        </div>
+        <div class="tag-row">
+          <span class="tag yes">✔ تغير في الحجم</span>
+          <span class="tag no">✖ لا تغير في الشكل</span>
+        </div>
+        <div class="mg-eq">B = (F/A) / (ΔV/Vᵢ) = ΔP / (ΔV/Vᵢ)</div>
+      </div>
+
+    </div>
+  </div>
+
+  <hr class="dv">
+
+  <!-- ══════════════════════════════════════
+       SECTION 5 — UNITS & STEPS
+  ══════════════════════════════════════ -->
+  <div class="sec" id="units">
+    <div class="sec-row">
+      <div class="sec-line"></div>
+      <div class="sec-tag">SECTION 05 · UNIT CONVERSIONS & STEPS</div>
+      <div class="sec-line"></div>
+    </div>
+    <div class="sec-title" style="color:var(--peach)">⚠ انتبه للوحدات</div>
+    <div class="sec-sub">أهم سبب للغلط في الحل – Unit Conversions</div>
+
+    <div class="ugrid">
+
+      <div class="utip">
+        <div class="utip-lbl">AREA — المساحة</div>
+        <div class="utip-body">
+          لازم المساحة بـ <strong>m²</strong><br>
+          لو بـ <code>cm²</code> اضرب في <code>10⁻⁴</code><br>
+          مثال: 5 cm² = 5 × 10⁻⁴ m²
+        </div>
+      </div>
+
+      <div class="utip">
+        <div class="utip-lbl">LENGTH — الطول</div>
+        <div class="utip-body">
+          لازم الطول بـ <strong>m</strong><br>
+          لو بـ <code>cm</code> اضرب في <code>10⁻²</code><br>
+          لو بـ <code>mm</code> اضرب في <code>10⁻³</code>
+        </div>
+      </div>
+
+      <div class="utip">
+        <div class="utip-lbl">DIAMETER → RADIUS</div>
+        <div class="utip-body">
+          لما يدوك القطر <strong>D</strong><br>
+          <code>r = D / 2</code> ثم <code>A = π r²</code><br>
+          حوّل لـ m الأول دايماً
+        </div>
+      </div>
+
+      <div class="utip">
+        <div class="utip-lbl">PRESSURE — الضغط</div>
+        <div class="utip-body">
+          الضغط بـ <strong>Pa = N/m²</strong><br>
+          1 atm ≈ <code>1.013 × 10⁵ Pa</code><br>
+          Y, B, S دايما بـ <code>N/m²</code>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Steps -->
+    <div class="steps-card">
+      <div class="steps-icon">🏆</div>
+      <div>
+        <div class="steps-title">خطوات الحل الذهبية</div>
+        <div class="step">
+          <div class="step-num">1</div>
+          <div><strong>حدد نوع التشوه</strong> ← اختار المعامل الصح (Y / S / B)</div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div><strong>اكتب المعطيات</strong> وحوّل الوحدات <code>cm→m</code> و <code>cm²→m²</code></div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div><strong>اكتب المعادلة</strong> واعزل المجهول رياضياً</div>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <div><strong>عوّض</strong> الأرقام واحسب، وتأكد من الوحدة في الآخر</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    ELASTICITY PROBLEMS · COMPLETE REFERENCE · PHYSICS
+  </div>
+
+</div>
+
+<script>
+  const go = id => document.getElementById(id).scrollIntoView({behavior:'smooth'});
+
+  // Section reveal
+  const secs = document.querySelectorAll('.sec');
+  new IntersectionObserver(entries => {
+    entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('vis'); });
+  }, {threshold: 0.08}).observe
+  ? (()=>{ const ob = new IntersectionObserver(e=>e.forEach(x=>x.isIntersecting&&x.target.classList.add('vis')),{threshold:.08}); secs.forEach(s=>ob.observe(s)); })()
+  : secs.forEach(s=>s.classList.add('vis'));
+
+  // Sidebar active dot
+  const dots = document.querySelectorAll('.ndot');
+  const ids  = ['terms','concepts','formulas','which','units'];
+  window.addEventListener('scroll', () => {
+    const y = window.scrollY + window.innerHeight * .4;
+    let cur = -1;
+    ids.forEach((id,i) => {
+      const el = document.getElementById(id);
+      if(el && el.offsetTop <= y) cur = i + 1;
+    });
+    dots.forEach((d,i) => d.classList.toggle('on', i === (cur < 0 ? 0 : cur)));
+  });
+</script>
+</body>
+</html>
+
